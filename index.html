@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>IC PUCP • Procesador de Encuestas (New Quizzes)</title>
+
+  <style>
+    :root{
+      --ic-navy:#0B2E5E;
+      --ic-navy-2:#082449;
+      --ic-gold:#F0B429;
+      --bg:#F4F6F9;
+      --card:#FFFFFF;
+      --text:#0F172A;
+      --muted:#64748B;
+      --line:#E5E7EB;
+      --shadow: 0 10px 28px rgba(2, 6, 23, .10);
+      --radius: 16px;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color:var(--text);
+      background: var(--bg);
+    }
+
+    header{
+      background: linear-gradient(180deg, var(--ic-navy), var(--ic-navy-2));
+      color:#fff;
+      border-bottom: 4px solid rgba(240,180,41,.95);
+    }
+
+    .wrap{max-width:1120px;margin:0 auto;padding:16px}
+    .top{
+      display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    }
+
+    .brand{
+      display:flex;align-items:center;gap:14px;min-width: 280px;
+    }
+
+    /* Logo real (no cuadrado) */
+    .brand img{
+      height:40px;
+      width:auto;
+      display:block;
+    }
+
+    .title h1{margin:0;font-size:16px;font-weight:900;letter-spacing:.2px}
+    .title p{margin:2px 0 0;font-size:12.5px;opacity:.9}
+
+    .btn, button{
+      appearance:none;border:1px solid var(--line);
+      background:#fff;color:var(--text);
+      padding:10px 12px;border-radius:12px;
+      font-weight:800;font-size:13px;cursor:pointer;
+      transition:.12s transform, .12s filter;
+    }
+    .btn:hover, button:hover{transform: translateY(-1px);filter:brightness(.98)}
+    .btn:disabled, button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+
+    .primary{
+      background: var(--ic-gold);
+      border-color: rgba(0,0,0,.08);
+    }
+
+    input[type="file"]{display:none}
+
+    .card{
+      background: var(--card);
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .cardHead{
+      padding:14px 16px;
+      border-bottom:1px solid var(--line);
+      display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;
+    }
+    .cardHead h2{margin:0;font-size:14px}
+    .cardHead p{margin:3px 0 0;color:var(--muted);font-size:12.5px;line-height:1.35}
+
+    .cardBody{padding:16px}
+
+    .drop{
+      border:2px dashed #CBD5E1;
+      border-radius: 14px;
+      padding:18px;
+      text-align:center;
+      background:#FBFCFE;
+      transition:.12s border-color, .12s background, .12s transform;
+    }
+    .drop.drag{
+      border-color: var(--ic-gold);
+      background: #FFF7E6;
+      transform: translateY(-1px);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 340px 1fr;
+      gap:14px;
+      margin-top:14px;
+      align-items:start;
+    }
+    @media (max-width: 980px){
+      .grid{grid-template-columns:1fr}
+    }
+
+    .kv{
+      display:grid;
+      grid-template-columns: 110px 1fr;
+      gap:8px 10px;
+      align-items:center;
+      margin-top:8px;
+      font-size:12.5px;
+    }
+    .kv .k{color:var(--muted)}
+    .kv .v{font-weight:900}
+
+    .hint{
+      margin-top:10px;
+      color:var(--muted);
+      font-size:12.5px;
+      line-height:1.35;
+    }
+
+    .toast{
+      margin-top:12px;
+      padding:10px 12px;
+      border-radius: 12px;
+      border:1px solid var(--line);
+      background:#F8FAFC;
+      font-size:12.5px;
+      color:var(--muted);
+      display:none;
+    }
+    .toast.ok{border-color: rgba(34,197,94,.35); background: rgba(34,197,94,.08); color:#14532D}
+    .toast.warn{border-color: rgba(240,180,41,.45); background: rgba(240,180,41,.10); color:#7A4E00}
+    .toast.bad{border-color: rgba(239,68,68,.35); background: rgba(239,68,68,.08); color:#7F1D1D}
+
+    .progress{
+      height:10px;border-radius:999px;
+      background:#E5E7EB;
+      overflow:hidden;
+      margin-top:10px;
+      display:none;
+    }
+    .bar{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, var(--ic-gold), #FFD56A);
+      transition: width .2s ease;
+    }
+
+    table{
+      width:100%;
+      border-collapse: collapse;
+      font-size:12px;
+      border:1px solid var(--line);
+      border-radius: 14px;
+      overflow:hidden;
+      background:#fff;
+    }
+    th, td{
+      padding:9px 10px;
+      border-bottom:1px solid var(--line);
+      text-align:left;
+      max-width: 360px;
+      overflow:hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    th{
+      background: rgba(11,46,94,.08);
+      color: var(--ic-navy);
+      font-weight:900;
+    }
+    tr:nth-child(even) td{background:#FAFAFB}
+
+    .footerNote{
+      margin-top:10px;
+      font-size:12px;
+      color:var(--muted);
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="wrap">
+      <div class="top">
+        <div class="brand">
+          <img src="logo-blanco-calidad.png" alt="Instituto para la Calidad PUCP" />
+          <div class="title">
+            <h1>Procesador de Encuestas • New Quizzes → Excel</h1>
+            <p>Sube el CSV exportado y descarga un Excel formateado.</p>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <label class="btn primary" for="csvInput">Seleccionar CSV</label>
+          <input id="csvInput" type="file" accept=".csv,text/csv" />
+          <button class="btn" id="demoBtn" type="button">Demo</button>
+          <button class="btn" id="resetBtn" type="button" disabled>Limpiar</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <section class="card">
+        <div class="cardHead">
+          <div>
+            <h2>Cargar CSV</h2>
+            <p>El sistema limpiará columnas innecesarias y convertirá la fecha a un formato estándar.</p>
+          </div>
+        </div>
+
+        <div class="cardBody">
+          <div class="drop" id="drop">
+            <div style="font-size:38px">📄</div>
+            <div style="font-weight:900;margin-top:6px">Suelta tu CSV aquí</div>
+            <div class="hint">También puedes usar “Seleccionar CSV”.</div>
+          </div>
+
+          <div class="grid">
+            <div>
+              <div class="kv">
+                <div class="k">Archivo</div><div class="v" id="fileName">—</div>
+                <div class="k">Filas</div><div class="v" id="rowCount">—</div>
+                <div class="k">Columnas</div><div class="v" id="colCount">—</div>
+                <div class="k">Salida</div><div class="v" id="outName">—</div>
+              </div>
+
+              <div class="progress" id="progress"><div class="bar" id="bar"></div></div>
+              <div class="toast" id="toast"></div>
+
+              <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+                <button class="btn primary" id="processBtn" type="button" disabled>Procesar y descargar XLSX</button>
+              </div>
+
+              <div class="footerNote">
+                Privacidad: el archivo se procesa localmente en tu navegador.
+              </div>
+            </div>
+
+            <div>
+              <table id="previewTable">
+                <thead><tr><th>Vista previa</th></tr></thead>
+                <tbody><tr><td style="color:var(--muted);padding:14px">Sube un CSV para ver las primeras filas.</td></tr></tbody>
+              </table>
+              <div class="hint">
+                La vista previa muestra el archivo con la limpieza aplicada.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Libs -->
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+
+  <script>
+    let current = { file:null, data:null };
+
+    const drop = document.getElementById("drop");
+    const csvInput = document.getElementById("csvInput");
+    const demoBtn = document.getElementById("demoBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const processBtn = document.getElementById("processBtn");
+
+    const fileNameEl = document.getElementById("fileName");
+    const rowCountEl = document.getElementById("rowCount");
+    const colCountEl = document.getElementById("colCount");
+    const outNameEl = document.getElementById("outName");
+
+    const toast = document.getElementById("toast");
+    const progress = document.getElementById("progress");
+    const bar = document.getElementById("bar");
+
+    function setToast(type, msg){
+      toast.className = "toast " + (type || "");
+      toast.textContent = msg;
+      toast.style.display = "block";
+    }
+    function clearToast(){ toast.style.display = "none"; toast.textContent = ""; toast.className = "toast"; }
+    function setProgress(pct){ progress.style.display = "block"; bar.style.width = pct + "%"; }
+    function hideProgress(){ progress.style.display = "none"; bar.style.width = "0%"; }
+
+    function safeBaseName(filename){ return filename.replace(/\.[^.]+$/, ""); }
+    function outputNameFrom(fileName){ return `${safeBaseName(fileName)}_formateado.xlsx`; }
+
+    function enableActions(on){
+      processBtn.disabled = !on;
+      resetBtn.disabled = !on;
+    }
+
+    function escapeHtml(s){
+      return s.replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;" }[m]));
+    }
+
+    // Drag & drop
+    ["dragenter","dragover"].forEach(ev=>{
+      drop.addEventListener(ev, e=>{
+        e.preventDefault(); e.stopPropagation();
+        drop.classList.add("drag");
+      });
+    });
+    ["dragleave","drop"].forEach(ev=>{
+      drop.addEventListener(ev, e=>{
+        e.preventDefault(); e.stopPropagation();
+        drop.classList.remove("drag");
+      });
+    });
+    drop.addEventListener("drop", (e)=>{
+      const f = e.dataTransfer.files?.[0];
+      if (f) handleCsvFile(f);
+    });
+
+    csvInput.addEventListener("change", ()=>{
+      const f = csvInput.files?.[0];
+      if (f) handleCsvFile(f);
+    });
+
+    resetBtn.addEventListener("click", ()=>{
+      current = { file:null, data:null };
+      csvInput.value = "";
+      fileNameEl.textContent = "—";
+      rowCountEl.textContent = "—";
+      colCountEl.textContent = "—";
+      outNameEl.textContent = "—";
+      enableActions(false);
+      renderPreview(null);
+      hideProgress();
+      setToast("warn","Listo. Ya puedes cargar otro CSV.");
+      setTimeout(clearToast, 1000);
+    });
+
+    demoBtn.addEventListener("click", ()=>{
+      const demo =
+`Submitted,ElapsedTime,Attempt,ItemID,ItemType,Pregunta 1,ItemID.1,ItemType.1,Pregunta 2
+2026-02-06 19:30:48 UTC,00:00:25,1,15,choice,5,16,choice,4
+2026-02-06 19:32:13 UTC,00:00:40,1,15,choice,2,16,choice,4
+`;
+      current.file = { name: "demo_new_quizzes.csv" };
+      parseAndPreview(demo);
+    });
+
+    async function handleCsvFile(file){
+      clearToast();
+      hideProgress();
+      setToast("warn","Leyendo archivo…");
+      setProgress(30);
+
+      current.file = file;
+      fileNameEl.textContent = file.name;
+      outNameEl.textContent = outputNameFrom(file.name);
+
+      try{
+        const text = await file.text();
+        setProgress(60);
+        parseAndPreview(text);
+      }catch(err){
+        console.error(err);
+        enableActions(false);
+        renderPreview(null);
+        hideProgress();
+        setToast("bad","No pude leer el archivo. Verifica que sea un CSV válido.");
+      }
+    }
+
+    // Limpieza:
+    // - Quitar ItemType*, ItemID*
+    // - Quitar ElapsedTime / Elapsed Time / Elapsed_Time
+    // - Quitar Attempt
+    // - Renombrar Submitted -> Marca temporal
+    function isTrashColumn(name){
+      const s = String(name || "").trim().toLowerCase().replace(/\s+/g, "");
+      if (s.includes("itemtype")) return true;
+      if (s.includes("itemid")) return true;
+      if (s === "attempt") return true;
+      if (s === "elapsedtime") return true; // cubre ElapsedTime / Elapsed Time / Elapsed_Time (por normalización)
+      return false;
+    }
+
+    function parseAndPreview(csvText){
+      setToast("warn","Procesando…");
+      setProgress(75);
+
+      const result = Papa.parse(csvText, { header:true, skipEmptyLines:true, dynamicTyping:false });
+
+      const originalCols = result.meta?.fields || [];
+      const colsNoTrash = originalCols.filter(c => !isTrashColumn(c));
+
+      // Renombrar Submitted si existe
+      const cols = colsNoTrash.map(c => (String(c).trim() === "Submitted" ? "Marca temporal" : String(c).trim()));
+
+      // Filas filtradas
+      const rows = (result.data || []).map(row=>{
+        const out = {};
+        for (let i=0;i<colsNoTrash.length;i++){
+          const oldCol = colsNoTrash[i];
+          const newCol = cols[i];
+          const v = row[oldCol];
+          out[newCol] = (v === null || v === undefined) ? "" : String(v).trim();
+        }
+        return out;
+      });
+
+      current.data = { data: rows, meta: { fields: cols } };
+
+      rowCountEl.textContent = String(rows.length);
+      colCountEl.textContent = String(cols.length);
+
+      renderPreview(current.data);
+
+      enableActions(rows.length > 0 && cols.length > 0);
+
+      setProgress(100);
+      setToast("ok","Listo ✅");
+      setTimeout(()=>{ clearToast(); hideProgress(); }, 900);
+    }
+
+    function renderPreview(parsed){
+      const table = document.getElementById("previewTable");
+      if (!parsed){
+        table.innerHTML = `
+          <thead><tr><th>Vista previa</th></tr></thead>
+          <tbody><tr><td style="color:var(--muted);padding:14px">Sube un CSV para ver las primeras filas.</td></tr></tbody>
+        `;
+        return;
+      }
+
+      const cols = parsed.meta?.fields || [];
+      const rows = parsed.data || [];
+
+      const head = `<thead><tr>${cols.slice(0,10).map(c=>`<th title="${escapeHtml(c)}">${escapeHtml(c)}</th>`).join("")}${cols.length>10?`<th>…</th>`:""}</tr></thead>`;
+      const body = rows.slice(0,10).map(r=>{
+        const tds = cols.slice(0,10).map(c=>`<td title="${escapeHtml(String(r[c]??""))}">${escapeHtml(String(r[c]??""))}</td>`).join("");
+        return `<tr>${tds}${cols.length>10?"<td>…</td>":""}</tr>`;
+      }).join("");
+
+      table.innerHTML = head + `<tbody>${body || `<tr><td style="color:var(--muted);padding:14px">Sin filas.</td></tr>`}</tbody>`;
+    }
+
+    // "YYYY-MM-DD HH:MM:SS UTC" -> Date UTC
+    function parseSubmittedUtcToDate(s){
+      const m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2}):(\d{2})/);
+      if (!m) return null;
+      const [_, Y, Mo, D, h, mi, se] = m;
+      return new Date(Date.UTC(+Y, +Mo-1, +D, +h, +mi, +se));
+    }
+
+    processBtn.addEventListener("click", async ()=>{
+      if (!current.data) return;
+
+      clearToast();
+      setToast("warn","Generando Excel…");
+      setProgress(35);
+
+      try{
+        const rows = current.data.data || [];
+        const cols = current.data.meta?.fields || [];
+
+        const wb = new ExcelJS.Workbook();
+        wb.creator = "IC • Procesador New Quizzes";
+        wb.created = new Date();
+
+        const ws = wb.addWorksheet("Datos", { views: [{ state:"frozen", ySplit: 1 }] });
+
+        // Header
+        ws.addRow(cols);
+        ws.getRow(1).eachCell(cell=>{
+          cell.fill = { type:"pattern", pattern:"solid", fgColor:{ argb:"FF4B2E83" } };
+          cell.font = { bold:true, color:{ argb:"FFFFFFFF" } };
+          cell.alignment = { vertical:"middle", horizontal:"left", wrapText:false };
+        });
+
+        setProgress(55);
+
+        const tsColIndex = cols.indexOf("Marca temporal") + 1;
+
+        for (let i=0;i<rows.length;i++){
+          const rObj = rows[i];
+          const values = cols.map(c => rObj[c] ?? "");
+          ws.addRow(values);
+
+          const excelRow = ws.getRow(i+2);
+
+          const isGray = ((i+2) % 2 === 1);
+          const fillArgb = isGray ? "FFF2F2F2" : "FFFFFFFF";
+
+          excelRow.eachCell(cell=>{
+            cell.fill = { type:"pattern", pattern:"solid", fgColor:{ argb: fillArgb } };
+            cell.alignment = { vertical:"middle", horizontal:"left", wrapText:false };
+          });
+
+          // Fecha real
+          if (tsColIndex > 0){
+            const cell = excelRow.getCell(tsColIndex);
+            const d = parseSubmittedUtcToDate(cell.value);
+            if (d){
+              cell.value = d;
+              cell.numFmt = 'm/d/yyyy\\ h:mm:ss';
+            }
+          }
+        }
+
+        setProgress(75);
+
+        ws.autoFilter = { from: { row:1, column:1 }, to: { row:1, column: cols.length } };
+
+        const minW=10, maxW=60;
+        const sampleN = Math.min(rows.length, 1500);
+        ws.columns = cols.map(c=>{
+          let maxLen = String(c).length;
+          for (let i=0;i<sampleN;i++){
+            const v = String(rows[i][c] ?? "");
+            if (v.length > maxLen) maxLen = v.length;
+          }
+          return { header:c, key:c, width: Math.max(minW, Math.min(maxW, maxLen + 2)) };
+        });
+
+        setProgress(92);
+
+        const outName = outputNameFrom(current.file.name);
+        const buffer = await wb.xlsx.writeBuffer();
+
+        downloadBlob(new Blob([buffer], {
+          type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        }), outName);
+
+        setProgress(100);
+        setToast("ok","Descarga lista ✅");
+        setTimeout(()=>{ hideProgress(); clearToast(); }, 900);
+
+      }catch(err){
+        console.error(err);
+        hideProgress();
+        setToast("bad","Error generando Excel.");
+      }
+    });
+
+    function downloadBlob(blob, filename){
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
